@@ -7,7 +7,7 @@ source("src/JGB30Y/projecoes/rodar.R", encoding = "UTF-8")
 ```
 
 O runner reutiliza os resultados do BVAR principal **30Y-5Y com tendencia** em
-`src/Outputs/4- Forecast/jgb30y_5y com tendencia/producao/resumo_forecast.csv`.
+`src/Outputs/Satelite fluxo fiscal/resumo_forecast.csv`.
 Nao estima o BVAR. O `code_run.R` da raiz tambem chama esta etapa depois do forecast.
 
 ## Ordem dos scripts

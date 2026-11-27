@@ -14,8 +14,9 @@ dir.create(saida, recursive = TRUE, showWarnings = FALSE)
 
 
 # 1. Reutilizar o modelo estimado e transformar suas informações em um tibble
-fonte_modelo <- file.path(raiz, "data/processed/bvar_producao_tendencia_jgb30_5_20261112")
+fonte_modelo <- file.path(raiz, "data/processed/bvar_producao_tendencia_jgb30_5_rho_0980")
 post_boj <- readRDS(file.path(fonte_modelo, "modelo.rds"))
+stopifnot(identical(attr(post_boj, "pesos_exponenciais")$rho, 0.980))
 dados_boj <- readRDS(file.path(fonte_modelo, "dados.rds"))
 variaveis <- c("ust2y", "brent", "ip_mundial", "atividade", "cpi_core", "juro_curto", "inclinacao", "usdjpy")
 variaveis_domesticas <- variaveis[4:8]
@@ -103,9 +104,16 @@ stopifnot(nrow(condicoes)==h,identical(caminhos_base$date,datas_futuras))
   F_base <- previsao$forecasts
   erro_base <- max(abs(apply(F_base, 3, function(x) t(x)[!is.na(condicoes)]) - condicoes[!is.na(condicoes)]))
   stopifnot(all(is.finite(F_base)), erro_base <= 1e-8)
-  saveRDS(previsao, file.path(saida, "previsao_base_pacote.rds"))
+  somente_base <- isTRUE(get0("somente_base_bvar"))
+  if (somente_base) {
+    attr(previsao, "rho") <- attr(post_boj, "pesos_exponenciais")$rho
+    saveRDS(previsao, file.path(saida, "previsao_base_0980.rds"))
+  } else {
+    saveRDS(previsao, file.path(saida, "previsao_base_pacote.rds"))
+  }
 
 # 3.1. Banda terminal: Condicionamento do juros terminal a 2% +/- 0,25%
+if (!somente_base) {
 ganhos_banda <- array(0,c(N,h,S))
 media_terminal <- variancia_terminal <- numeric(S)
 for (s in seq_len(S)) {
@@ -263,3 +271,4 @@ atividade_niveis <- previsoes_bvar |> as_tibble() |> filter(variavel == "ativida
 saveRDS(atividade_niveis, file.path(saida, "atividade niveis.rds"))
 saveRDS(trajetorias, file.path(saida, "trajetorias modelos.rds"))
 cat("FORECAST_NA_ESTRUTURA_ORIGINAL_CONCLUIDO S", S, "\n")
+}

@@ -55,7 +55,7 @@ h <- nrow(base)
 #  Premissa: cada cenário apresenta um choque de oferta diferente
 #  Calculo da sequência de choques de oferta necessária para reproduzir o caminho do Brent de cada cenário
 
-irfs <- readRDS(file.path(raiz,'data/processed/bvar_producao_tendencia_jgb30_5_20261112/irfs.rds'))
+irfs <- readRDS(file.path(raiz,'data/processed/bvar_producao_tendencia_jgb30_5_rho_0980/irfs.rds'))
 stopifnot(dim(irfs)[3]>=h)
 irf <- apply(irfs[,2,,],c(1,2),median)
 H <- matrix(0,h,h)

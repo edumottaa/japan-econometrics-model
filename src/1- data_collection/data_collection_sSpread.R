@@ -26,4 +26,4 @@ curvas <- read_csv("data/raw/satelite_fluxo/curvas_bloomberg.csv",
                    show_col_types = FALSE)
 
 # 1.5. Base historica do BVAR
-dados_bvar <- readRDS("data/processed/bvar_producao_tendencia_jgb30_5_20261112/dados.rds")
+dados_bvar <- readRDS("data/processed/bvar_producao_tendencia_jgb30_5_rho_0980/dados.rds")

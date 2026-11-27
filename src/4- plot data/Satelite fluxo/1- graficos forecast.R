@@ -1,4 +1,4 @@
-# Graficos do forecast: BVAR original x BVAR + satelite (tilting), por cenario
+# Graficos do forecast: BVAR de referencia x BVAR com choque fiscal, por cenario
 domesticas <- c('atividade','cpi_core','juro_curto','inclinacao','usdjpy')
 destino <- file.path(saida,'graficos forecast')
 dir.create(destino,recursive=TRUE,showWarnings=FALSE)
@@ -22,8 +22,8 @@ for(cen in unique(tab$cenario)) {
     facet_wrap(vars(variavel),scales='free_y',ncol=2,labeller=as_labeller(nomes))+
     scale_x_date(date_labels='%m/%Y',expand=expansion(mult=c(.02,.18)))+
     theme_minimal()+theme(legend.position='bottom')+
-    labs(title=paste('BVAR com satelite de fluxo (tilting) |',cen),x=NULL,y=NULL,colour=NULL,
-      caption='Medias ponderadas dos sorteios do BVAR. Fluxo futuro = media pos-YCC. Juro terminal entre 1,75% e 2,25%.')
+    labs(title=paste('BVAR com satélite via choque fiscal |',cen),x=NULL,y=NULL,colour=NULL,
+      caption='Médias dos sorteios do BVAR. Âncora do juro em dez/2026 de 1,50%; terminal livre.')
   ggsave(file.path(destino,paste0('forecast ',gsub('[^[:alnum:]]','_',cen),'.png')),
     g,width=13,height=10,dpi=150,bg='white')
 }

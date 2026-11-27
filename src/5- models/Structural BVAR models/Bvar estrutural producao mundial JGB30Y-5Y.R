@@ -1,13 +1,13 @@
 # Copia do BVAR com tendencia: inclinacao JGB 30Y - 5Y no lugar de 10Y - 2Y.
 # Demais configuracoes preservadas; os sinais sobre a curva passam a valer para 30Y - 5Y.
-# Forecast atual: sorteios do posterior reponderados pelo satelite de fluxo (tilting entropico).
+# Forecast atual: alvo do satelite de fluxo aproximado por choques fiscais.
 # O fluxo nao entra como nova variavel endogena nesta estimacao.
 configuracao_forecast_bvar <- list(
-  usar_satelite_fluxo=TRUE,condicionamento='tilting entropico',
+  usar_satelite_fluxo=TRUE,condicionamento='choque fiscal',tolerancia_spread_pp=0.25,
   formula_satelite='Delta spread ~ 1 + Delta OIS2Y pos-YCC + fluxo(t-2)',
-  fluxo_futuro='media pos-YCC ate a origem',banda_juro_terminal=c(1.75,2.25),
+  fluxo_futuro='media pos-YCC ate a origem',ancora_juro=list(mes='2026-12',taxa=1.50),
   executor='src/7- forecast/Satelite fluxo/0- rodar.R',
-  saida='src/Outputs/Satelite fluxo suave')
+  saida='src/Outputs/Satelite fluxo fiscal')
 .libPaths(c("C:/Users/dudup/AppData/Local/R/win-library/4.6", .libPaths()))
 library(tidyverse)
 library(fpp3)
@@ -16,7 +16,7 @@ library(bsvarSIGNs)
 
 raiz <- "C:/Users/dudup/OneDrive/japan-econometrics-model"
 fonte_dados <- file.path(raiz, "data/processed/cenarios_propios_20261104/modelo_producao")
-fonte <- file.path(raiz, "data/processed/bvar_producao_tendencia_jgb30_5_20261112")
+fonte <- file.path(raiz, "data/processed/bvar_producao_tendencia_jgb30_5_rho_0980")
 dir.create(fonte, recursive = TRUE, showWarnings = FALSE)
 dados_boj <- readRDS(file.path(fonte_dados, "dados.rds"))
 
@@ -59,7 +59,7 @@ p <- 6
 lambda <- 0.2
 mu <- 1
 delta <- 1
-rho_peso <- 0.995  # Desconto mensal: 1 = pesos iguais; menor = mais peso ao recente
+rho_peso <- 0.980  # Desconto mensal: 1 = pesos iguais; menor = mais peso ao recente
 stopifnot(rho_peso > 0, rho_peso <= 1)
 stopifnot(lambda > 0, mu > 0, delta > 0)
 
@@ -173,7 +173,7 @@ post_boj <- bsvars::estimate(spec_boj, S = 2500, show_progress = TRUE)
 # 6. Recuperar as unidades historicas e os choques, como na finalizacao do experimento.
 S <- dim(post_boj$posterior$A)[3]; p <- post_boj$last_draw$p
 Yw <- post_boj$last_draw$data_matrices$Y; Xw <- post_boj$last_draw$data_matrices$X
-pesos <- .995^rev(seq_len(ncol(Yw))-1)
+pesos <- rho_peso^rev(seq_len(ncol(Yw))-1)
 Y <- sweep(Yw,2,sqrt(pesos),'/'); X <- sweep(Xw,2,sqrt(pesos),'/')
 original <- dados_boj |> as_tibble() |> select(ust2y,brent,ip_mundial,atividade,cpi_core,juro_curto,inclinacao,usdjpy) |> as.matrix()
 stopifnot(max(abs(Y-t(original[-seq_len(p),])))<1e-10)
@@ -191,7 +191,7 @@ for(s in seq_len(S)) {
 post_boj$posterior$sigma <- escalas; post_boj$posterior$shocks <- choques
 post_boj$last_draw$data_matrices$Y <- Y; post_boj$last_draw$data_matrices$X <- X
 post_boj$last_draw$prior$Y <- Y; post_boj$last_draw$prior$X <- X
-attr(post_boj,'pesos_exponenciais') <- list(rho=.995,dados=tibble(date=dados_boj$date[-seq_len(p)],peso=pesos))
+attr(post_boj,'pesos_exponenciais') <- list(rho=rho_peso,dados=tibble(date=dados_boj$date[-seq_len(p)],peso=pesos))
 a <- matrix(post_boj$posterior$A,ncol=S)
 dom <- unlist(lapply(0:(p-1),function(j) 4:8+8*j))
 diag <- tibble(variante = "C_so_oferta_tendencia_JGB30Y_5Y",sorteios=S,ess=post_boj$posterior$ess,

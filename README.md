@@ -24,13 +24,13 @@ As versões antigas e os experimentos permanecem nas pastas existentes. Os model
 
 ## Modelo principal
 
-BVAR estrutural com oito variáveis, inclinação JGB30Y–5Y, seis defasagens, tendência, ponderação exponencial de 0,995 e cenários por choques de oferta. A entrada de execução é `code_run.R`; os parâmetros efetivos devem ser conferidos no script chamado por ele.
+BVAR estrutural com oito variáveis, inclinação JGB30Y–5Y, seis defasagens, tendência e ponderação exponencial de 0,980. Os cenários de Brent usam choques de oferta. O spread se aproxima da trajetória do satélite por choques fiscais. A entrada de execução é `src/code_run.R`.
 
 ## Forecast principal com âncora terminal do juro
 
-O forecast em `src/7- forecast/bvar estrutural/jgb30y_5y com tendencia/` termina em setembro/2028 para todas as variáveis. O juro curto terminal é condicionado à banda de 1,75% a 2,25% nos quatro cenários. Os meses intermediários permanecem livres, respeitando as observações já informadas; dezembro/2026 não tem uma taxa imposta. A banda é uma premissa terminal de cenário, não uma prior, um choque surpresa do BoJ ou um intervalo de confiança. A média não é fixada em 2%.
+O forecast em `src/7- forecast/bvar estrutural/jgb30y_5y com tendencia/` termina em setembro de 2028. O juro curto tem âncora de 1,50% em dezembro de 2026, obtida por uma combinação de inovações, e fica livre no fim da projeção.
 
-Para executar apenas cenários, forecast e gráficos com os 2.500 sorteios já estimados, use `src/7- forecast/bvar estrutural/jgb30y_5y com tendencia/0- rodar forecast.R`. Essa execução não faz coleta geral, estimação do BVAR nem CV. O mês adicional usa as curvas existentes de Brent/Treasury e o ARIMA já estimado da produção mundial. Os resultados vão para `src/Outputs/4- Forecast/jgb30y_5y com tendencia/producao/`, substituindo os resultados anteriores. O `code_run.R` também utiliza essa versão condicionada.
+Para executar cenários, forecast e gráficos com os 2.500 sorteios já estimados, use `src/7- forecast/bvar estrutural/jgb30y_5y com tendencia/0- rodar forecast.R`. O executor reutiliza o BVAR de peso 0,980 em `data/processed/bvar_producao_tendencia_jgb30_5_rho_0980`. Os resultados da projeção principal vão para `src/Outputs/Satelite fluxo fiscal/`.
 
 Os scripts dos testes de rho 0,990, 0,980 e 0,970 foram removidos. Os resultados e modelos estimados desses testes permanecem nas pastas locais de dados e outputs.
 

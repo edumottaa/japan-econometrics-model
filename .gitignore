@@ -4,10 +4,18 @@
 
 # Resultados gerados pelos scripts (permanecem no computador)
 /outputs/
+/output/
 /src/Outputs/
-/src/chat gpt/**/resultados/
-/src/chat gpt/**/*.rds
 /src/JGB30Y/**/resultados/
+
+# Experimentos e executores auxiliares locais
+/src/chat gpt/
+/src/4- plot data/Satelite fluxo/2- irf fluxo.R
+/src/code_run_forecast_cv.R
+
+# Apresentação e revisão local do relatório
+/docs/Main Deck - Macro 2026.02.pptx
+/docs/Modelo BVAR do Japao oficial - revisao integral.docx
 
 # Temporários, dependências e anexos da ferramenta
 /tmp/
